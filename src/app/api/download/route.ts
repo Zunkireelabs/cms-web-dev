@@ -34,7 +34,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'URL not allowed' }, { status: 400 })
   }
 
-  const upstream = await fetch(parsed.toString()).catch(() => null)
+  // The signal stops the CMS download when the visitor cancels; without it the connection stays open, unread, forever.
+  const upstream = await fetch(parsed.toString(), { cache: 'no-store', signal: req.signal }).catch(() => null)
   if (!upstream || !upstream.ok || !upstream.body) {
     return NextResponse.json({ error: 'Failed to fetch file' }, { status: 502 })
   }
